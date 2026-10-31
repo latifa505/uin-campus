@@ -1,41 +1,34 @@
 #include "uincampus/calculs.hpp"
 #include "uincampus/regles.hpp"
+#include <algorithm>
+#include <cmath>
+#include <numeric>
 
 namespace uin {
-
-double moyenne(const std::vector<double>& notes, const std::vector<double>& coefficients) {
-    if (notes.empty()) return 0.0;
-    double sommePonderee = 0.0;
-    double sommeCoef = 0.0;
-    for (size_t i = 0; i < notes.size(); i++) {
-        double coef = (i < coefficients.size()) ? coefficients[i] : 1.0;
-        sommePonderee += notes[i] * coef;
-        sommeCoef += coef;
+double moyenne(std::span<const double> notes) {
+    if (notes.empty()) {
+        return 0.0;
     }
-    if (sommeCoef == 0.0) return 0.0;
-    return sommePonderee / sommeCoef;
+    return std::accumulate(notes.begin(), notes.end(), 0.0) / static_cast<double>(notes.size());
 }
 
-double moyenne(const std::vector<double>& notes) {
-    if (notes.empty()) return 0.0;
-    double somme = 0.0;
-    for (double n : notes) somme += n;
-    return somme / static_cast<double>(notes.size());
-}
-
-ResultatStatistiques calculerStatistiques(const std::vector<double>& notes) {
-    ResultatStatistiques r;
-    if (notes.empty()) return r;
-    r.moyenne = moyenne(notes);
-    r.min = notes[0];
-    r.max = notes[0];
-    for (double n : notes) {
-        if (n < r.min) r.min = n;
-        if (n > r.max) r.max = n;
-        if (n >= seuilValidation) r.nbAdmis++;
-        else r.nbAjournes++;
+double moyenne(std::span<const double> notes, std::span<const double> coefficients) {
+    if (notes.empty() || notes.size() != coefficients.size()) {
+        return 0.0;
     }
-    return r;
+    const double sommePonderee = std::inner_product(notes.begin(), notes.end(), coefficients.begin(), 0.0);
+    const double sommeCoeffs = std::accumulate(coefficients.begin(), coefficients.end(), 0.0);
+    if (sommeCoeffs == 0.0) {
+        return 0.0;
+    }
+    return sommePonderee / sommeCoeffs;
 }
 
+double arrondir(double valeur) {
+    return std::round(valeur * 100.0) / 100.0;
 }
+
+Statistiques calculerStatistiques(std::span<const double> notes) {
+    return calculer_statistiques(notes);
+}
+} // namespace uin

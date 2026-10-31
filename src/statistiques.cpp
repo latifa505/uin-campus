@@ -3,26 +3,34 @@
 #include <cmath>
 #include <print>
 #include <string>
+
 namespace uin {
-Statistiques calculer_statistiques(const std::vector<double>& notes) {
+Statistiques calculer_statistiques(std::span<const double> notes) {
     Statistiques s;
     s.minimum = noteMax;
     s.maximum = noteMin;
     double somme{0.0};
-    for (double n: notes) {
+    for (double n : notes) {
         s.minimum = std::min(s.minimum, n);
         s.maximum = std::max(s.maximum, n);
         somme += n;
-        if (n >= seuilValidation) ++s.admis;
+        if (n >= seuilValidation) {
+            ++s.admis;
+        }
         ++s.repartition[static_cast<std::size_t>(mentionPour(n))];
     }
     const double taille = static_cast<double>(notes.size());
     s.moyenne = somme / taille;
     double sommeEcarts{0.0};
-    for (double n: notes) { sommeEcarts += (n - s.moyenne) * (n - s.moyenne); }
+    for (double n : notes) {
+        sommeEcarts += (n - s.moyenne) * (n - s.moyenne);
+    }
     s.ecartType = std::sqrt(sommeEcarts / taille);
+    s.nbAdmis = s.admis;
+    s.nbAjournes = static_cast<int>(notes.size()) - s.admis;
     return s;
 }
+
 void afficher_statistiques(const std::string& ue, int nb, const Statistiques& s) {
     const double taille = static_cast<double>(nb);
     std::println("\nStatistiques - {} ({} etudiants)", ue, nb);
@@ -39,4 +47,4 @@ void afficher_statistiques(const std::string& ue, int nb, const Statistiques& s)
             std::string(static_cast<std::size_t>(s.repartition[i]), '*'), s.repartition[i]);
     }
 }
-}
+} // namespace uin
