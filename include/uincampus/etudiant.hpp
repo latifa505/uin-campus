@@ -1,28 +1,40 @@
 #pragma once
+#include "uincampus/note.hpp"
+#include "uincampus/regles.hpp"
+#include "uincampus/ue.hpp"
+#include <initializer_list>
 #include <string>
 #include <vector>
-#include "uincampus/note.hpp"
-#include "uincampus/ue.hpp"
 namespace uin {
-/// Etudiant : identite + notes par UE (meme taille que ues).
-/// Invariant : matricule non vide ; notes_.size() == ues_.size().
+/// Agrégat : à initialiser avec des initialiseurs désignés
+struct Identite {
+    std::string matricule;
+    std::string nom;
+    std::string prenom;
+};
+struct ResultatUE {
+    UE ue;
+    Note note;
+};
 class Etudiant {
 public:
-  Etudiant(std::string matricule, std::string nom, std::string prenom,
-           std::vector<UE> ues, std::vector<Note> notes);
-  [[nodiscard]] const std::string& matricule() const { return matricule_; }
-  [[nodiscard]] const std::string& nom() const { return nom_; }
-  [[nodiscard]] const std::string& prenom() const { return prenom_; }
-  [[nodiscard]] const std::vector<UE>& ues() const { return ues_; }
-  [[nodiscard]] const std::vector<Note>& notes() const { return notes_; }
-  [[nodiscard]] double moyenneGenerale() const;
-  [[nodiscard]] int creditsValides() const;
-  [[nodiscard]] bool estAdmis() const;
+    /// @throws std::invalid_argument si matricule, nom ou prenom vide
+    explicit Etudiant(Identite identite);
+    /// Etudiant + ses premiers résultats
+    Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
+    [[nodiscard]] const std::string& matricule() const { return identite_.matricule; }
+    [[nodiscard]] const std::string& nom() const { return identite_.nom; }
+    [[nodiscard]] const std::string& prenom() const { return identite_.prenom; }
+    [[nodiscard]] std::string nomComplet() const;
+    void enregistrerResultat(const UE& ue, Note note);
+    [[nodiscard]] const std::vector<ResultatUE>& resultats() const { return resultats_; }
+    [[nodiscard]] bool aDesResultats() const { return !resultats_.empty(); }
+    [[nodiscard]] double moyenne() const;
+    [[nodiscard]] int creditsObtenus() const;
+    [[nodiscard]] int creditsInscrits() const;
+    [[nodiscard]] Mention mention() const;
 private:
-  std::string matricule_;
-  std::string nom_;
-  std::string prenom_;
-  std::vector<UE> ues_;
-  std::vector<Note> notes_;
+    Identite identite_;
+    std::vector<ResultatUE> resultats_;
 };
-}
+} // namespace uin
